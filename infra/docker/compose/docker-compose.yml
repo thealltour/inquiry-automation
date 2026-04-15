@@ -1,0 +1,100 @@
+name: customer-inquiry-automation
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cia-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-customer_inquiry_automation}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - customer_inquiry_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-customer_inquiry_automation}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - app_net
+
+  api:
+    build:
+      context: ../../../
+      dockerfile: apps/api/Dockerfile
+    container_name: cia-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      BACKEND_PORT: ${BACKEND_PORT:-3001}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      APP_VERSION: ${APP_VERSION:-dev}
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-customer_inquiry_automation}
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - app_net
+
+  worker:
+    build:
+      context: ../../../
+      dockerfile: apps/worker/Dockerfile
+    container_name: cia-worker
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      APP_VERSION: ${APP_VERSION:-dev}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      WORKER_PORT: ${WORKER_PORT:-4001}
+      WORKER_AGENT_ID: ${WORKER_AGENT_ID:-local-docker-worker}
+      BACKEND_BASE_URL: http://api:3001
+      WORKER_POLL_INTERVAL_MS: ${WORKER_POLL_INTERVAL_MS:-5000}
+      WORKER_POLLING_INTERVAL_MS: ${WORKER_POLLING_INTERVAL_MS:-5000}
+      WORKER_HEARTBEAT_INTERVAL_MS: ${WORKER_HEARTBEAT_INTERVAL_MS:-30000}
+      WORKER_STALE_THRESHOLD_MS: ${WORKER_STALE_THRESHOLD_MS:-300000}
+      WORKER_MAX_RETRY_COUNT: ${WORKER_MAX_RETRY_COUNT:-5}
+      WORKER_RETRY_BASE_DELAY_MS: ${WORKER_RETRY_BASE_DELAY_MS:-5000}
+      WORKER_RETRY_MAX_DELAY_MS: ${WORKER_RETRY_MAX_DELAY_MS:-300000}
+      WORKER_NAME: ${WORKER_NAME:-docker-worker}
+      WORKER_MYSHOP_BRIDGE_MODE: ${WORKER_MYSHOP_BRIDGE_MODE:-mock}
+      WORKER_MYSHOP_MOCK_RESULT: ${WORKER_MYSHOP_MOCK_RESULT:-success}
+      WORKER_BRIDGE_TIMEOUT_MS: ${WORKER_BRIDGE_TIMEOUT_MS:-15000}
+      WORKER_TRACE_ID_ENABLED: ${WORKER_TRACE_ID_ENABLED:-true}
+      WORKER_SUPABASE_URL: ${WORKER_SUPABASE_URL:-}
+      WORKER_SUPABASE_KEY: ${WORKER_SUPABASE_KEY:-}
+    ports:
+      - "${WORKER_PORT:-4001}:4001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - app_net
+
+networks:
+  app_net:
+    driver: bridge
+
+volumes:
+  customer_inquiry_postgres_data:

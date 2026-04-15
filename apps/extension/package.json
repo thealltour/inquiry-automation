@@ -1,0 +1,13 @@
+{
+  "name": "@customer-inquiry-automation/extension",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc && esbuild src/content/myshopContentMain.ts --bundle --outfile=dist/content/myshopContent.js --format=iife --platform=browser"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.2"
+  }
+}

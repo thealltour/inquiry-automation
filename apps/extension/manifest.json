@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Customer Inquiry Bridge (dev)",
+  "version": "0.0.1",
+  "description": "WebSocket bridge to apps/bridge-server for worker execute flow.",
+  "background": {
+    "service_worker": "dist/background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "alarms", "tabs", "scripting"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "ws://127.0.0.1/*",
+    "ws://localhost/*",
+    "https://*.naver.com/*",
+    "https://sell.smartstore.naver.com/*",
+    "https://smartstore.naver.com/*"
+  ]
+}

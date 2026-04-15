@@ -1,0 +1,21 @@
+{
+  "name": "@customer-inquiry-automation/worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsc && node dist/main.js",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "sim": "tsc && node dist/main.js",
+    "myshop:mock": "tsc && node dist/main.js -- --myshop-bridge-mode=mock",
+    "myshop:http": "tsc && node dist/main.js -- --myshop-bridge-mode=http",
+    "bridge:stub": "tsc && node dist/dev-bridge/server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

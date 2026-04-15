@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>myshop flow demo (local)</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 28rem;
+        margin: 2rem auto;
+      }
+      button,
+      input {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0;
+        padding: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Myshop flow 데모</h1>
+    <p>Worker payload 에 <code>flowProfile: "demo"</code> 또는 <code>demo: true</code> 를 주고 이 페이지를 연 뒤 execute 하세요.</p>
+    <button type="button" id="login-button">로그인</button>
+    <input id="input-id" type="text" autocomplete="username" placeholder="id" />
+    <input id="input-password" type="password" autocomplete="current-password" placeholder="password" />
+    <button type="button" id="submit-button">제출</button>
+  </body>
+</html>

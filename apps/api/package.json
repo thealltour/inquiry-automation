@@ -1,0 +1,19 @@
+{
+  "name": "@customer-inquiry-automation/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsc && node dist/main.js",
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@customer-inquiry-automation/types": "workspace:*",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.10",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
