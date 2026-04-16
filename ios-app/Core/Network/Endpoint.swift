@@ -27,7 +27,9 @@ extension Endpoint {
 
     static func inquiries(
         page: Int? = nil,
-        pageSize: Int? = nil
+        pageSize: Int? = nil,
+        status: String? = nil,
+        siteType: String? = nil
     ) -> Endpoint {
         var items: [URLQueryItem] = []
         if let page {
@@ -35,6 +37,12 @@ extension Endpoint {
         }
         if let pageSize {
             items.append(URLQueryItem(name: "pageSize", value: String(pageSize)))
+        }
+        if let status, !status.isEmpty {
+            items.append(URLQueryItem(name: "status", value: status))
+        }
+        if let siteType, !siteType.isEmpty {
+            items.append(URLQueryItem(name: "siteType", value: siteType))
         }
 
         return Endpoint(

@@ -6,6 +6,7 @@ enum AppRoute: Hashable {
     case home
     case settings
     case inquiries
+    case inquiryDetail(id: String)
 }
 
 final class AppRouter: ObservableObject {

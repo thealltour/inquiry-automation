@@ -33,10 +33,13 @@ struct RootView: View {
             homeView
 
         case .settings:
-            SettingsPlaceholderView()
+            settingsView
 
         case .inquiries:
-            InquiriesPlaceholderView()
+            inquiryListView
+
+        case let .inquiryDetail(id):
+            inquiryDetailView(inquiryId: id)
         }
     }
 
@@ -50,22 +53,64 @@ struct RootView: View {
             homeView
 
         case .settings:
-            SettingsPlaceholderView()
+            settingsView
 
         case .inquiries:
-            InquiriesPlaceholderView()
+            inquiryListView
+
+        case let .inquiryDetail(id):
+            inquiryDetailView(inquiryId: id)
         }
     }
 
     private var homeView: some View {
         HomePlaceholderView(
-            appName: container.environment.appName,
+            inquiryListViewModel: InquiryListViewModel(
+                fetchInquiriesUseCase: container.useCases.fetchInquiries
+            ),
             onOpenSettings: {
                 router.push(.settings)
             },
-            onOpenInquiries: {
-                router.push(.inquiries)
+            onSelectInquiry: { inquiry in
+                router.push(.inquiryDetail(id: inquiry.id))
             }
+        )
+    }
+
+    private var inquiryListView: some View {
+        InquiryListView(
+            viewModel: InquiryListViewModel(
+                fetchInquiriesUseCase: container.useCases.fetchInquiries
+            ),
+            onSelectInquiry: { inquiry in
+                router.push(.inquiryDetail(id: inquiry.id))
+            }
+        )
+    }
+
+    private func inquiryDetailView(inquiryId: String) -> some View {
+        InquiryDetailView(
+            viewModel: InquiryDetailViewModel(
+                fetchInquiryDetailUseCase: container.useCases.fetchInquiryDetail,
+                inquiryId: inquiryId
+            ),
+            onTapOpenDrafts: {
+                // TODO: PR-8에서 DraftHistory / DraftEditor 라우팅 연결
+            },
+            onTapOpenJobStatus: {
+                // TODO: PR-9에서 JobStatus 라우팅 연결
+            }
+        )
+    }
+
+    private var settingsView: some View {
+        SettingsView(
+            viewModel: SettingsViewModel(
+                settingsStore: container.settingsStore,
+                onSave: {
+                    router.setRoot(.home)
+                }
+            )
         )
     }
 
@@ -77,8 +122,13 @@ struct RootView: View {
 
         hasCompletedLaunchFlow = true
 
-        // TODO: PR-3에서 /health 또는 bootstrap API 체크를 연결
+        // TODO: PR-6 이후 bootstrap API 체크를 추가할 수 있음
         try? await Task.sleep(nanoseconds: 700_000_000)
-        router.setRoot(.home)
+
+        if container.settingsStore.apiBaseURL.isEmpty || container.settingsStore.operatorId.isEmpty {
+            router.setRoot(.settings)
+        } else {
+            router.setRoot(.home)
+        }
     }
 }
